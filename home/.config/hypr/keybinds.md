@@ -43,11 +43,11 @@
 | `Super + Shift + 1..9` | 把窗口移到工作区（插入模式） |
 | `Tab + Space + 1..9` | 把窗口移到工作区（Space=Shift） |
 
-> `Tab+Space` 现在是 Shift，所以不再触发 fuzzel；fuzzel 用 `Super+R` / `Super+D`，或用物理 `Super+Space`。
+> `Tab+Space` 现在是 Shift，所以不再触发 fuzzel；fuzzel 用 `Super+D` / `Super+Space`，或用物理 `Super+Space`。
 
 > bar 在左边，所以鼠标边缘切换用上/下边，避免和 bar 自动隐藏打架。
 
-> Tab 本身就是 Super 键，所以 `Super+Tab` 在物理上按不出来（按住 Tab 时无法再按一次 Tab）。原来的“切换工作区”已改为 `Super+1..9`，回上一个工作区用 `Super+\``。如果确实需要键盘呼出“所有工作区总览”，目前没有加载同类插件，只能用左侧 bar 的工作区指示器；要的话可以再装 `hyprexpo` 之类的插件。
+> Tab 本身就是 Super 键，所以 `Super+Tab` 在物理上按不出来（按住 Tab 时无法再按一次 Tab）。原来的“切换工作区”已改为 `Super+1..9`，回上一个工作区用 `Super+\``。要看所有工作区的总览用 `Super+R`。
 
 ## 窗口
 
@@ -76,6 +76,30 @@
 > 按住 Tab（相当于 Super）时：`Tab + h/j/k/l` 切换平铺焦点，`Tab + Space + h/j/k/l` 移动窗口（Space 就是 Shift）。用物理 Super 键时同理，`Super + h/j/k/l` 聚焦、`Super + Shift + h/j/k/l` 移动。
 
 > QQ 是 Electron Wayland 窗口，Hyprland 又没有 Windows 式最小化：它自己的标题栏按钮不完全可靠。现在 QQ 默认浮窗，可以直接拖边框 resize；最大化用 `Super+F`，最小化用 `Super+Shift+S` 丢到 scratchpad，或点托盘图标。
+
+## 滚动布局（hyprscrolling，类 Niri）
+
+平铺布局现在是 `hyprscrolling`：窗口按“列”横向排开，焦点移动时整排滚动，单窗口时占满屏幕。
+
+| 快捷键 | 作用 |
+|---|---|
+| `Super + .` / `Super + ,` | 向右 / 向左滚动一列 |
+| `Super + Shift + .` / `,` | 向右 / 向左滚动 200px |
+| `Super + =` / `-` | 当前列宽 +5% / -5% |
+| `Super + ]` / `[` | 下一个 / 上一个预设列宽 |
+| `Super + Z` | Zen 模式（只留当前列，再按退出） |
+| `Super + Shift + Z` | 折叠 / 展开当前列 |
+| `Super + Alt + h` / `l` | 当前列和左 / 右列交换 |
+| `Super + Alt + ,` / `.` | 焦点历史 后退 / 前进 |
+| `Super + Ctrl + [` / `]` / `\` | 把当前列钉到左 / 右边缘 / 取消钉住 |
+| `Super + Ctrl + F` | 所有列适配屏幕 |
+| `Super + Shift + F` | 可见列适配屏幕 |
+
+> `Super + Shift + h/j/k/l` 在滚动布局里仍然移动窗口：左右是移进相邻列（叠成一列），上下是在列内换位置。`Super + h/j/k/l` 聚焦时整排会跟着滚动，`follow_focus` 会让当前列居中。
+>
+> 插件源码在 `~/.cache/hyprscrolling-src`，重新编译安装用 `bin/hyprscrolling-install`（`hyprctl reload` 生效）。配置在 `hyprland.lua` 的 `plugin.hyprscrolling` 段。
+>
+> 想回到原来的 dwindle：把 `hyprland.lua` 里 `general.layout` 改成 `"dwindle"`，并删掉/注释 `enable_scroller` 相关的 `hl.on(...)` 两行，然后 `hyprctl reload`。
 
 ## 工作区总览（hyprexpose）
 
