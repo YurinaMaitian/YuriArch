@@ -34,6 +34,12 @@ files, enables `keyd` and `greetd`, and applies the Noctalia templates.
 use password authentication only and do not reference a key. No private keys
 are included in this repository.
 
+Kitty sets `TERM=xterm-256color` in `home/.config/kitty/kitty.conf` because
+the VPS images do not ship the `xterm-kitty` terminfo entry. Without it, zsh
+on the remote host reprints the line on every keystroke and SSH input looks
+duplicated even though commands execute correctly. Open a new kitty window
+after changing this option; existing terminals keep their old `TERM`.
+
 ## Secrets
 
 Never commit:
