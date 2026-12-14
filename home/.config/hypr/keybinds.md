@@ -36,21 +36,18 @@
 
 | 操作 | 作用 |
 |---|---|
-| `Tab + h` / `Tab + k` | 上一个工作区 |
-| `Tab + l` / `Tab + j` | 下一个工作区 |
-| `Super + h` / `Super + k` | 上一个工作区 |
-| `Super + l` / `Super + j` | 下一个工作区 |
+| `Super + 1..9` | 直接切到工作区 |
+| `Super + \`` | 回到上一个工作区 |
 | `Super + 滚轮上/下` | 上/下切换 |
 | 鼠标在屏幕上/下边缘停留 0.2s | 上/下切换 |
-| `Super + 1..9` | 直接切到工作区 |
 | `Super + Shift + 1..9` | 把窗口移到工作区（插入模式） |
 | `Tab + Space + 1..9` | 把窗口移到工作区（Space=Shift） |
 
 > `Tab+Space` 现在是 Shift，所以不再触发 fuzzel；fuzzel 用 `Super+R` / `Super+D`，或用物理 `Super+Space`。
 
 > bar 在左边，所以鼠标边缘切换用上/下边，避免和 bar 自动隐藏打架。
->
-> 普通模式下物理 `Super + hjkl` 会被 vim 层转成 `Super + 方向键`（窗口聚焦）；切工作区请用 `Tab + hjkl`，或在插入模式下用物理 Super。
+
+> Tab 本身就是 Super 键，所以 `Super+Tab` 在物理上按不出来（按住 Tab 时无法再按一次 Tab）。原来的“切换工作区”已改为 `Super+1..9`，回上一个工作区用 `Super+\``。如果确实需要键盘呼出“所有工作区总览”，目前没有加载同类插件，只能用左侧 bar 的工作区指示器；要的话可以再装 `hyprexpo` 之类的插件。
 
 ## 窗口
 
@@ -64,13 +61,18 @@
 | `Super + V` | 切换浮动 |
 | `Super + F` | 全屏 |
 | `Super + P` | 伪平铺 |
-| `Super + Shift + J` | 切换 split |
+| `Super + Shift + O` | 切换 split |
+| `Super + h/j/k/l` | 平铺布局内聚焦 左/下/上/右 |
+| `Super + Shift + h/j/k/l` | 平铺布局内移动窗口 左/下/上/右 |
 | `Super + 方向键` | 聚焦窗口 |
 | `Super + Shift + 方向键` | 移动窗口 |
 | `Super + S` | 打开 scratchpad |
 | `Super + Shift + S` | 把窗口移到 scratchpad（可当“最小化”） |
 | `Super + V` | QQ 浮窗/平铺切换（QQ 默认浮窗） |
+| `Super + Esc` | 锁屏 |
 | 拖动浮动窗口边框 | 调整窗口大小（QQ 也支持） |
+
+> 按住 Tab（相当于 Super）时：`Tab + h/j/k/l` 切换平铺焦点，`Tab + Space + h/j/k/l` 移动窗口（Space 就是 Shift）。用物理 Super 键时同理，`Super + h/j/k/l` 聚焦、`Super + Shift + h/j/k/l` 移动。
 
 > QQ 是 Electron Wayland 窗口，Hyprland 又没有 Windows 式最小化：它自己的标题栏按钮不完全可靠。现在 QQ 默认浮窗，可以直接拖边框 resize；最大化用 `Super+F`，最小化用 `Super+Shift+S` 丢到 scratchpad，或点托盘图标。
 
@@ -93,7 +95,7 @@
 |---|---|
 | `Super + W` | 视频壁纸选择器（mpvpaper） |
 | `Super + Shift + B` | Wallhaven 静态壁纸 |
-| `Super + Shift + L` | 锁屏（毛玻璃） |
+| `Super + Esc` | 锁屏（毛玻璃） |
 
 > 新下载的 WE 视频壁纸已经链接到 `~/Videos`，在 `Super + W` 里选。
 > 换壁纸后如需刷新 Hyprland 边框色：`noctalia msg templates-apply && hyprctl reload`。
