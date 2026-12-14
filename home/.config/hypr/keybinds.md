@@ -61,8 +61,8 @@
 | `Super + M` | 退出 Hyprland |
 | `Super + V` | 切换浮动 |
 | `Super + F` | 全屏 |
-| `Super + P` | 伪平铺 |
-| `Super + Shift + O` | 切换 split |
+| `Super + P` | 当前列占满剩下的可见空间 |
+| `Super + Shift + O` | 拆分 / 合并当前列 |
 | `Super + h/j/k/l` | 平铺布局内聚焦 左/下/上/右 |
 | `Super + Shift + h/j/k/l` | 平铺布局内移动窗口 左/下/上/右 |
 | `Super + 方向键` | 聚焦窗口 |
@@ -77,29 +77,30 @@
 
 > QQ 是 Electron Wayland 窗口，Hyprland 又没有 Windows 式最小化：它自己的标题栏按钮不完全可靠。现在 QQ 默认浮窗，可以直接拖边框 resize；最大化用 `Super+F`，最小化用 `Super+Shift+S` 丢到 scratchpad，或点托盘图标。
 
-## 滚动布局（hyprscrolling，类 Niri）
+## 滚动布局（scrolling，Hyprland 自带，类 Niri）
 
-平铺布局现在是 `hyprscrolling`：窗口按“列”横向排开，焦点移动时整排滚动，单窗口时占满屏幕。
+平铺布局是 Hyprland 0.57 自带的 `scrolling`：窗口按“列”横向排开，焦点移动时整排滚动，单窗口时占满屏幕。
 
 | 快捷键 | 作用 |
 |---|---|
 | `Super + .` / `Super + ,` | 向右 / 向左滚动一列 |
 | `Super + Shift + .` / `,` | 向右 / 向左滚动 200px |
 | `Super + =` / `-` | 当前列宽 +5% / -5% |
-| `Super + ]` / `[` | 下一个 / 上一个预设列宽 |
-| `Super + Z` | Zen 模式（只留当前列，再按退出） |
-| `Super + Shift + Z` | 折叠 / 展开当前列 |
+| `Super + ]` / `[` | 下一个 / 上一个预设列宽（1/3、1/2、2/3、全屏） |
+| `Super + Z` | 当前列铺满屏幕 |
+| `Super + Shift + Z` | 当前列重新居中 |
+| `Super + P` | 当前列占满剩下的可见空间 |
 | `Super + Alt + h` / `l` | 当前列和左 / 右列交换 |
-| `Super + Alt + ,` / `.` | 焦点历史 后退 / 前进 |
-| `Super + Ctrl + [` / `]` / `\` | 把当前列钉到左 / 右边缘 / 取消钉住 |
-| `Super + Ctrl + F` | 所有列适配屏幕 |
-| `Super + Shift + F` | 可见列适配屏幕 |
+| `Super + Shift + O` | 当前窗口拆成独立列 / 并进右邻列 |
+| `Super + Ctrl + .` / `,` | 当前窗口拆成独立列 / 把右邻列第一个窗口拉进来 |
+| `Super + Ctrl + F` | 所有列平分屏幕 |
+| `Super + Shift + F` | 可见列平分屏幕 |
 
-> `Super + Shift + h/j/k/l` 在滚动布局里仍然移动窗口：左右是移进相邻列（叠成一列），上下是在列内换位置。`Super + h/j/k/l` 聚焦时整排会跟着滚动，`follow_focus` 会让当前列居中。
+> `Super + Shift + h/j/k/l` 在滚动布局里仍然移动窗口：左右是移进相邻列（叠成一列），上下是在列内换位置。`Super + h/j/k/l` 聚焦时整排会跟着滚动，`follow_focus = 1` 时当前列会居中/适配。
 >
-> 插件源码在 `~/.cache/hyprscrolling-src`，重新编译安装用 `bin/hyprscrolling-install`（`hyprctl reload` 生效）。配置在 `hyprland.lua` 的 `plugin.hyprscrolling` 段。
+> 这是 Hyprland 0.57 自带的 `scrolling` 布局，不需要插件、不用编译。配置在 `hyprland.lua` 的 `scrolling` 段；把 `direction` 改成 `"down"` 就是纵向滚动的磁带。
 >
-> 想回到原来的 dwindle：把 `hyprland.lua` 里 `general.layout` 改成 `"dwindle"`，并删掉/注释 `enable_scroller` 相关的 `hl.on(...)` 两行，然后 `hyprctl reload`。
+> 想回到 dwindle：把 `hyprland.lua` 里 `general.layout` 改成 `"dwindle"`，并把 `Super+P` 改回 `hl.dsp.window.pseudo()`、`Super+Shift+O` 改回 `hl.dsp.layout("togglesplit")`、`Super+Z` / `Super+Shift+Z` / `Super+Ctrl+.` / `Super+Ctrl+,` 这几条布局键删掉或重绑，然后 `hyprctl reload`。
 
 ## 工作区总览（hyprexpose）
 

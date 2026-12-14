@@ -18,12 +18,6 @@ fi
 cp -a home/. "$HOME/"
 chmod +x "$HOME"/bin/* 2>/dev/null || true
 
-# Optional scrolling layout plugin, built against the installed Hyprland.
-if [ ! -f "$HOME/.local/share/hypr/plugins/hyprscrolling.so" ]; then
-    "$HOME/bin/hyprscrolling-install" ||
-        echo "hyprscrolling build failed; Hyprland stays on the dwindle layout." >&2
-fi
-
 # System files
 sudo install -Dm755 usr/local/bin/touchpad-toggle /usr/local/bin/touchpad-toggle
 sudo install -Dm644 etc/keyd/default.conf /etc/keyd/default.conf

@@ -26,11 +26,11 @@ files, enables `keyd` and `greetd`, and applies the Noctalia templates.
 - **hypr-window-memory** — remembers floating window geometry; generates
   Hyprland window rules so QQ/WeChat open at the remembered size. Terminals
   are excluded so a kitty toggled floating once does not stay floating.
-- **hyprscrolling** — scrolling (PaperWM/Niri-style) layout plugin, built from
-  source by `bin/hyprscrolling-install` against the installed Hyprland and
-  loaded at startup. Columns scroll horizontally with `Super+hjkl`; see
-  `home/.config/hypr/keybinds.md` for the column bindings. Without the plugin
-  the config falls back to `dwindle`.
+- **scrolling layout** — Hyprland's built-in Niri-style scrolling layout
+  (`general:layout = "scrolling"`, no plugin). Windows live in columns on a
+  horizontal tape; `Super+hjkl` focuses and scrolls the tape, `Super+.`/`,`
+  scroll by column, and `Super+=`/`-` resizes. Column keys are documented in
+  `home/.config/hypr/keybinds.md`.
 - **hyprexpose** — Niri-style workspace overview on `Super+R`: a full-screen
   light overlay with live window thumbnails per workspace. A daemon started at
   login; `bin/hyprexpose-toggle` sends `SIGUSR1` to open/close it. Colours and

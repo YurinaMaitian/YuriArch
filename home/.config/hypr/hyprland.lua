@@ -22,35 +22,21 @@ hl.env("XMODIFIERS", "@im=fcitx")
 hl.env("SDL_IM_MODULE", "fcitx")
 hl.env("SHELL", "/usr/bin/zsh")
 
--- Scrolling layout plugin: hyprscrolling (hyprscroller-ng), rebuilt for
--- Hyprland 0.57 and installed by bin/hyprscrolling-install.
--- The plugin is (re)loaded after Hyprland starts and after every config
--- reload, then the layout is re-applied so existing workspaces switch too.
--- If the .so is missing (or a Hyprland upgrade broke the ABI) the dispatch
--- below is skipped and the desktop falls back to dwindle.
-local function enable_scroller()
-    local so = (os.getenv("HOME") or "/home/Yurina")
-        .. "/.local/share/hypr/plugins/hyprscrolling.so"
-    local f = io.open(so, "r")
-    if not f then return end
-    f:close()
-    pcall(hl.plugin.load, so)
-    hl.config({ general = { layout = "hyprscrolling" } })
-end
-hl.on("hyprland.start", enable_scroller)
-hl.on("config.reloaded", enable_scroller)
-
+-- Native scrolling layout (Hyprland 0.57+): windows sit in columns on a
+-- horizontal tape that scrolls when focus moves. `scroll:direction` can flip
+-- the axis to vertical. No plugin needed; these are the built-in defaults,
+-- spelled out so the layout stays predictable across upgrades.
 hl.config({
-    plugin = {
-        hyprscrolling = {
-            column_width           = 0.5,
-            fullscreen_on_one_column = true,
-            focus_fit_method       = 0,      -- 0 = center, 1 = fit into view
-            follow_focus           = true,
-            explicit_column_widths = "0.333, 0.5, 0.667, 1.0",
-            collapsed_width        = 30,
-            focus_history          = true,
-        },
+    scrolling = {
+        column_width             = 0.5,
+        direction                = "right",
+        focus_fit_method         = 1,      -- 0 = center, 1 = fit into view
+        follow_focus             = 1,      -- 0 = never, 1 = follow, 2 = always
+        follow_min_visible       = 0.4,
+        fullscreen_on_one_column = true,
+        explicit_column_widths   = "0.333, 0.5, 0.667, 1.0",
+        wrap_focus               = true,
+        wrap_swapcol             = true,
     },
 })
 
@@ -77,7 +63,7 @@ hl.config({
             active_border   = "rgba(6750a4ff)",
             inactive_border = "rgba(7a757fff)",
         },
-        layout = "hyprscrolling",
+        layout = "scrolling",
         resize_on_border = true,
     },
 
@@ -176,8 +162,8 @@ hl.bind(mainMod .. " + C",      hl.dsp.window.close())
 hl.bind(mainMod .. " + M",      hl.dsp.exit())
 hl.bind(mainMod .. " + SHIFT + E", hl.dsp.exit())
 hl.bind(mainMod .. " + V",      hl.dsp.window.float({ action = "toggle" }))
-hl.bind(mainMod .. " + P",      hl.dsp.window.pseudo())
-hl.bind(mainMod .. " + SHIFT + O", hl.dsp.layout("togglesplit"))
+hl.bind(mainMod .. " + P",      hl.dsp.layout("fit expand")) -- grow the column into the free space
+hl.bind(mainMod .. " + SHIFT + O", hl.dsp.layout("consume_or_expel next")) -- split/merge column
 hl.bind(mainMod .. " + F",      hl.dsp.window.fullscreen({ mode = "fullscreen" }))
 hl.bind(mainMod .. " + ESCAPE",   hl.dsp.exec_cmd("/home/Yurina/bin/lock-screen"))
 
@@ -207,8 +193,8 @@ hl.bind(mainMod .. " + SHIFT + right", hl.dsp.window.move({ direction = "right" 
 hl.bind(mainMod .. " + SHIFT + up",    hl.dsp.window.move({ direction = "up" }))
 hl.bind(mainMod .. " + SHIFT + down",  hl.dsp.window.move({ direction = "down" }))
 
--- Scrolling layout (hyprscrolling): scroll the row of columns, resize columns,
--- zoom the active column, swap/swap focus history.
+-- Scrolling layout (Hyprland's built-in "scrolling"): scroll the tape of
+-- columns, resize/fit columns, and reorganize windows between columns.
 hl.bind(mainMod .. " + period", hl.dsp.layout("move +col"))
 hl.bind(mainMod .. " + comma",  hl.dsp.layout("move -col"))
 hl.bind(mainMod .. " + SHIFT + period", hl.dsp.layout("move +200"))
@@ -217,15 +203,12 @@ hl.bind(mainMod .. " + equal",  hl.dsp.layout("colresize +0.05"))
 hl.bind(mainMod .. " + minus",  hl.dsp.layout("colresize -0.05"))
 hl.bind(mainMod .. " + bracketright", hl.dsp.layout("colresize +conf"))
 hl.bind(mainMod .. " + bracketleft",  hl.dsp.layout("colresize -conf"))
-hl.bind(mainMod .. " + Z",         hl.dsp.layout("zen"))
-hl.bind(mainMod .. " + SHIFT + Z", hl.dsp.layout("togglecollapse"))
+hl.bind(mainMod .. " + Z",         hl.dsp.layout("fit active"))  -- current column fills the screen
+hl.bind(mainMod .. " + SHIFT + Z", hl.dsp.layout("center"))
 hl.bind(mainMod .. " + ALT + H", hl.dsp.layout("swapcol l"))
 hl.bind(mainMod .. " + ALT + L", hl.dsp.layout("swapcol r"))
-hl.bind(mainMod .. " + ALT + comma",  hl.dsp.layout("focusback"))
-hl.bind(mainMod .. " + ALT + period", hl.dsp.layout("focusfwd"))
-hl.bind(mainMod .. " + CTRL + bracketleft",  hl.dsp.layout("pin left"))
-hl.bind(mainMod .. " + CTRL + bracketright", hl.dsp.layout("pin right"))
-hl.bind(mainMod .. " + CTRL + backslash",    hl.dsp.layout("unpin"))
+hl.bind(mainMod .. " + CTRL + period", hl.dsp.layout("promote")) -- window gets its own column
+hl.bind(mainMod .. " + CTRL + comma",  hl.dsp.layout("consume")) -- pull next column's top window in
 hl.bind(mainMod .. " + CTRL + F",  hl.dsp.layout("fit all"))
 hl.bind(mainMod .. " + SHIFT + F", hl.dsp.layout("fit visible"))
 
