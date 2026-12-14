@@ -1,0 +1,169 @@
+#!/usr/bin/env python3
+"""Switch Hyprland workspaces when the pointer dwells at the top/bottom edge.
+
+The Noctalia bar lives on the left, so top/bottom edges avoid fighting with
+bar auto-hide.  Top edge = previous workspace, bottom edge = next workspace.
+Tune DWELL, EDGE_PX and REARM_PX below if needed.
+"""
+from __future__ import annotations
+
+import fcntl
+import glob
+import json
+import os
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+DWELL = 0.20       # seconds at the edge before switching
+EDGE_PX = 2        # edge thickness in logical pixels
+REARM_PX = 8       # leave this far from the edge before another switch
+POLL = 0.05        # seconds between pointer samples
+LOG = Path.home() / ".local/state/hypr-edge-workspaces.log"
+LOCK = Path.home() / ".cache/hypr-edge-workspaces.lock"
+
+
+def log(msg: str) -> None:
+    LOG.parent.mkdir(parents=True, exist_ok=True)
+    with LOG.open("a", encoding="utf-8") as fh:
+        fh.write(f"{time.strftime('%Y-%m-%d %H:%M:%S')} {msg}\n")
+
+
+def hypr_env() -> dict[str, str]:
+    env = os.environ.copy()
+    if env.get("HYPRLAND_INSTANCE_SIGNATURE"):
+        return env
+    uid = os.getuid()
+    sockets = glob.glob(f"/run/user/{uid}/hypr/*")
+    for path in sorted(sockets, key=os.path.getmtime, reverse=True):
+        if os.path.exists(os.path.join(path, ".socket.sock")):
+            env["HYPRLAND_INSTANCE_SIGNATURE"] = os.path.basename(path)
+            break
+    return env
+
+
+ENV = hypr_env()
+
+
+def hypr_json(*args: str):
+    try:
+        out = subprocess.run(
+            ["hyprctl", "-j", *args],
+            env=ENV,
+            capture_output=True,
+            text=True,
+            timeout=2,
+        )
+        if out.returncode != 0:
+            return None
+        return json.loads(out.stdout)
+    except Exception:
+        return None
+
+
+def cursor_pos() -> tuple[float, float] | None:
+    try:
+        out = subprocess.run(
+            ["hyprctl", "cursorpos"],
+            env=ENV,
+            capture_output=True,
+            text=True,
+            timeout=2,
+        )
+        if out.returncode != 0:
+            return None
+        x, y = out.stdout.strip().split(",")
+        return float(x), float(y)
+    except Exception:
+        return None
+
+
+def switch_workspace(direction: str) -> None:
+    target = "e+1" if direction == "next" else "e-1"
+    code = f'hl.dispatch(hl.dsp.focus({{ workspace = "{target}" }}))'
+    subprocess.run(
+        ["hyprctl", "eval", code],
+        env=ENV,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        timeout=2,
+    )
+    log(f"switched {direction} ({target})")
+
+
+def main() -> int:
+    LOCK.parent.mkdir(parents=True, exist_ok=True)
+    lock_fh = LOCK.open("w")
+    try:
+        fcntl.flock(lock_fh, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        return 0
+
+    log("edge workspace watcher started")
+    armed = True
+    edge: str | None = None
+    edge_since = 0.0
+    last_switch = 0.0
+
+    while True:
+        pos = cursor_pos()
+        monitors = hypr_json("monitors")
+        if pos is None or not monitors:
+            time.sleep(0.5)
+            continue
+
+        cx, cy = pos
+        mon = None
+        for m in monitors:
+            scale = float(m.get("scale") or 1.0)
+            lw = float(m.get("width") or 0) / scale
+            lh = float(m.get("height") or 0) / scale
+            mx, my = float(m.get("x") or 0), float(m.get("y") or 0)
+            if mx <= cx <= mx + lw and my <= cy <= my + lh:
+                mon = (mx, my, lw, lh)
+                break
+        if mon is None:
+            time.sleep(POLL)
+            continue
+
+        mx, my, lw, lh = mon
+        top = cy <= my + EDGE_PX
+        bottom = cy >= my + lh - EDGE_PX
+        new_edge = "top" if top else ("bottom" if bottom else None)
+
+        # Do not fight fullscreen windows or a special scratchpad.
+        active = hypr_json("activewindow") or {}
+        fullscreen = int(active.get("fullscreen") or 0)
+        ws = hypr_json("activeworkspace") or {}
+        ws_name = str(ws.get("name") or "")
+        if fullscreen >= 2 or ws_name.startswith("special:"):
+            armed = True
+            edge = None
+            time.sleep(POLL)
+            continue
+
+        if new_edge != edge:
+            edge = new_edge
+            edge_since = time.monotonic()
+
+        if new_edge is None:
+            if my + REARM_PX < cy < my + lh - REARM_PX:
+                armed = True
+            time.sleep(POLL)
+            continue
+
+        now = time.monotonic()
+        if armed and edge_since and now - edge_since >= DWELL and now - last_switch > 0.5:
+            switch_workspace("prev" if edge == "top" else "next")
+            armed = False
+            last_switch = now
+
+        time.sleep(POLL)
+
+
+if __name__ == "__main__":
+    try:
+        raise SystemExit(main())
+    except KeyboardInterrupt:
+        raise SystemExit(0)

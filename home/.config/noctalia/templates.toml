@@ -1,0 +1,10 @@
+[theme.templates]
+enable_builtin_templates = true
+builtin_ids = ["hyprland", "kitty", "gtk3", "gtk4"]
+
+enable_community_templates = true
+community_ids = ["fuzzel", "fcitx5", "starship"]
+
+[theme.templates.user.hyprlock]
+input_path = "$XDG_CONFIG_HOME/noctalia/templates/hyprlock-colors.conf"
+output_path = "$XDG_CONFIG_HOME/hypr/hyprlock-colors.conf"

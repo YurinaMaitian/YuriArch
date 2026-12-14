@@ -1,0 +1,13 @@
+#!/bin/bash
+action="${1:-toggle}"
+out="$(sudo -n /usr/local/bin/touchpad-toggle "$action" 2>&1)"
+rc=$?
+if [ $rc -ne 0 ]; then
+    notify-send -u critical "触摸板切换失败" "${out:-未知错误}"
+    exit $rc
+fi
+if [ "$out" = "disabled" ]; then
+    notify-send -i input-touchpad "触摸板已禁用" "Super+Shift+T 重新启用"
+else
+    notify-send -i input-touchpad "触摸板已启用" "Super+Shift+T 再次禁用"
+fi

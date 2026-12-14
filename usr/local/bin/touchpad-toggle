@@ -1,0 +1,25 @@
+#!/bin/bash
+set -u
+NAME='UNIW0001:00 093A:0255 Touchpad'
+attr=""
+for f in /sys/class/input/input*/name; do
+    [ -r "$f" ] || continue
+    if [ "$(cat "$f" 2>/dev/null)" = "$NAME" ]; then
+        attr="$(dirname "$f")/inhibited"
+        break
+    fi
+done
+if [ -z "$attr" ] || [ ! -w "$attr" ]; then
+    echo "touchpad-not-found" >&2
+    exit 1
+fi
+case "${1:-toggle}" in
+    on|enable|0)  echo 0 > "$attr" ;;
+    off|disable|1) echo 1 > "$attr" ;;
+    toggle)
+        if [ "$(cat "$attr")" = "1" ]; then echo 0 > "$attr"; else echo 1 > "$attr"; fi
+        ;;
+    status) ;;
+    *) echo "usage: $0 [on|off|toggle|status]" >&2; exit 2 ;;
+esac
+if [ "$(cat "$attr")" = "1" ]; then echo disabled; else echo enabled; fi

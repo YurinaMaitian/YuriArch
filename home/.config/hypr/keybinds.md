@@ -1,0 +1,113 @@
+# Hyprland 快捷键 & 模式
+
+> 打开本页：`Super + Shift + /`
+
+## 全局 Vim 模式（keyd）
+
+| 操作 | 作用 |
+|---|---|
+| 轻点 `Tab` | 插入模式 ⇄ 普通模式 |
+| 按住 `Tab` | 相当于 `Super` |
+| `CapsLock` 灯亮 | 普通模式或 Tab-Super 层激活 |
+
+### 普通模式
+
+| 键 | 作用 |
+|---|---|
+| `h` / `j` / `k` / `l` | 左 / 下 / 上 / 右 |
+| `gg` | 跳到顶部（Ctrl+Home） |
+| `Shift+g` | 跳到底部（Ctrl+End） |
+| `i` / `Esc` | 回到插入模式 |
+| `w` / `b` | 下一个 / 上一个词 |
+| `x` | 删除 |
+| `0` | 行首 |
+
+### 插入模式
+
+- 正常输入字母、数字、中文
+- `Shift+Tab`：输入真正的 Tab（会覆盖 backtab）
+- 再轻点 `Tab` 回到普通模式
+
+> 全局层对终端里的 vim/neovim 也生效；在终端 vim 里建议保持插入模式，或用 `Tab` 切回插入后按 `i`。
+>
+> 普通模式下 vim 层会占用 `h/j/k/l/g/G/i/Esc/w/b/x/0`；这些键的 Super 组合请用 `Tab + ...`，或先按 `Tab` 回插入模式再用物理 Super。
+
+## 工作区
+
+| 操作 | 作用 |
+|---|---|
+| `Tab + h` / `Tab + k` | 上一个工作区 |
+| `Tab + l` / `Tab + j` | 下一个工作区 |
+| `Super + h` / `Super + k` | 上一个工作区 |
+| `Super + l` / `Super + j` | 下一个工作区 |
+| `Super + 滚轮上/下` | 上/下切换 |
+| 鼠标在屏幕上/下边缘停留 0.2s | 上/下切换 |
+| `Super + 1..9` | 直接切到工作区 |
+| `Super + Shift + 1..9` | 把窗口移到工作区（插入模式） |
+| `Tab + Space + 1..9` | 把窗口移到工作区（Space=Shift） |
+
+> `Tab+Space` 现在是 Shift，所以不再触发 fuzzel；fuzzel 用 `Super+R` / `Super+D`，或用物理 `Super+Space`。
+
+> bar 在左边，所以鼠标边缘切换用上/下边，避免和 bar 自动隐藏打架。
+>
+> 普通模式下物理 `Super + hjkl` 会被 vim 层转成 `Super + 方向键`（窗口聚焦）；切工作区请用 `Tab + hjkl`，或在插入模式下用物理 Super。
+
+## 窗口
+
+| 快捷键 | 作用 |
+|---|---|
+| `Super + Q` | 打开 kitty |
+| `Super + R` / `Super + D` / `Super + Space` | 打开 fuzzel |
+| `Super + E` | 打开文件管理器 |
+| `Super + C` | 关闭窗口 |
+| `Super + M` | 退出 Hyprland |
+| `Super + V` | 切换浮动 |
+| `Super + F` | 全屏 |
+| `Super + P` | 伪平铺 |
+| `Super + Shift + J` | 切换 split |
+| `Super + 方向键` | 聚焦窗口 |
+| `Super + Shift + 方向键` | 移动窗口 |
+| `Super + S` | 打开 scratchpad |
+| `Super + Shift + S` | 把窗口移到 scratchpad（可当“最小化”） |
+| `Super + V` | QQ 浮窗/平铺切换（QQ 默认浮窗） |
+| 拖动浮动窗口边框 | 调整窗口大小（QQ 也支持） |
+
+> QQ 是 Electron Wayland 窗口，Hyprland 又没有 Windows 式最小化：它自己的标题栏按钮不完全可靠。现在 QQ 默认浮窗，可以直接拖边框 resize；最大化用 `Super+F`，最小化用 `Super+Shift+S` 丢到 scratchpad，或点托盘图标。
+
+## 截图 / 工具
+
+| 快捷键 | 作用 |
+|---|---|
+| `Alt + A` | 点窗口或拖选区域截图 |
+| `Alt + Shift + A` | 当前活动窗口 |
+| `Alt + Ctrl + A` | 拖选后用 satty 标注 |
+| `Super + Shift + Print` | 当前显示器 |
+| `Print` | 备用区域截图 |
+| `Super + Shift + P` | 取色器 |
+| `Ctrl + 1` | boomer 放大镜开关 |
+| `Super + Shift + T` | 触摸板开关 |
+
+## 壁纸 / 锁屏
+
+| 快捷键 | 作用 |
+|---|---|
+| `Super + W` | 视频壁纸选择器（mpvpaper） |
+| `Super + Shift + B` | Wallhaven 静态壁纸 |
+| `Super + Shift + L` | 锁屏（毛玻璃） |
+
+> 新下载的 WE 视频壁纸已经链接到 `~/Videos`，在 `Super + W` 里选。
+> 换壁纸后如需刷新 Hyprland 边框色：`noctalia msg templates-apply && hyprctl reload`。
+
+## Shell
+
+- 新开 kitty 默认使用 **zsh**（登录 shell 已切换；旧 shell 不受影响）
+- 提示符：Starship，颜色来自 Noctalia 浅色 Material You
+- 配置文件：`~/.zshrc`；登录启动：`~/.zprofile`
+- 终端毛玻璃：kitty `background_opacity 0.72` + Hyprland blur
+- 调透明度：`Ctrl+Alt+=` 更不透明，`Ctrl+Alt+-` 更透明
+
+## 其他
+
+- `Super + Shift + /`：打开本页
+- `Super + Shift + E`：退出 Hyprland
+- 音量 / 亮度：`XF86` 媒体键

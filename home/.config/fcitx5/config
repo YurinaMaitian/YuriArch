@@ -1,0 +1,4 @@
+[Behavior]
+# Share the active input method across all applications instead of per-program state.
+ShareInputState=All
+ActiveByDefault=True

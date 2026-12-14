@@ -1,0 +1,24 @@
+#!/bin/bash
+set -u
+
+# Make sure hyprctl can reach the current instance when started manually.
+if [ -z "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]; then
+    runtime="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+    for d in "$runtime"/hypr/*; do
+        [ -S "$d/.socket.sock" ] && export HYPRLAND_INSTANCE_SIGNATURE="$(basename "$d")"
+    done
+fi
+
+notify() {
+    /usr/bin/noctalia msg osd-show "󰌌" "$1" >/dev/null 2>&1 || true
+}
+
+while true; do
+    sudo -n /usr/bin/keyd listen 2>/dev/null | while IFS= read -r line; do
+        case "$line" in
+            "+vim") notify "NORMAL" ;;
+            "-vim") notify "INSERT" ;;
+        esac
+    done
+    sleep 0.5
+done

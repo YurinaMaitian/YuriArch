@@ -1,0 +1,9 @@
+#!/bin/sh
+# Force Niri's background layer for anything launched by the GUI.
+# If the caller already passes --layer, leave it alone.
+for arg in "$@"; do
+    if [ "$arg" = "--layer" ]; then
+        exec /usr/bin/linux-wallpaperengine "$@"
+    fi
+done
+exec /usr/bin/linux-wallpaperengine --layer background "$@"

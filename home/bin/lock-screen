@@ -1,0 +1,50 @@
+#!/bin/bash
+set -u
+
+# Build a light, frosted lock background from the current Noctalia wallpaper.
+out="$HOME/.cache/noctalia/hyprlock-bg.png"
+mkdir -p "$(dirname "$out")"
+
+# Fixed override: if this file exists, use it instead of the live wallpaper.
+fixed="$HOME/.config/hypr/lock-wallpaper"
+if [ -f "$fixed" ]; then
+    wp="$fixed"
+else
+    # The effective Noctalia wallpaper (including mpvpaper's current frame).
+    wp="$(noctalia msg wallpaper-get eDP-1 2>/dev/null | tail -n 1)"
+    if [ -z "$wp" ] || [ ! -f "$wp" ]; then
+        wp=$(python3 - <<'PY'
+import pathlib, tomllib
+p = pathlib.Path.home() / ".local/state/noctalia/settings.toml"
+try:
+    d = tomllib.loads(p.read_text())
+except Exception:
+    raise SystemExit
+w = d.get("wallpaper", {})
+print(
+    w.get("monitors", {}).get("eDP-1", {}).get("path")
+    or w.get("last", {}).get("path", "")
+)
+PY
+)
+    fi
+fi
+
+if [ -n "$wp" ] && [ -f "$wp" ] && magick "$wp" \
+    -resize 2560x1440^ -gravity center -extent 2560x1440 \
+    -blur 0x10 -modulate 108,88,100 -fill white -colorize 30% \
+    "$out" 2>/dev/null; then
+    :
+else
+    raw="$out.raw.png"
+    if grim "$raw" 2>/dev/null; then
+        magick "$raw" -blur 0x10 -modulate 108,88,100 -fill white -colorize 30% \
+            "$out" 2>/dev/null || cp -f "$raw" "$out"
+        rm -f "$raw"
+    fi
+fi
+
+if [ "${1:-}" = "--generate-only" ]; then
+    exit 0
+fi
+exec hyprlock "$@"

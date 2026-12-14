@@ -1,0 +1,23 @@
+# Secrets / private keys
+home/.ssh/id_*
+home/.ssh/known_hosts*
+home/.config/opencode/
+AGENTS.md
+memory-secrets.md
+
+# Chat / browser / app data
+home/.config/QQ/
+home/.config/wechat*/
+home/.local/share/wechat*/
+home/.config/google-chrome/
+home/.config/tencent/
+
+# Caches and runtime state
+home/.cache/
+home/.local/state/
+home/.local/share/Trash/
+
+# Large media
+home/Videos/
+home/Pictures/
+home/Downloads/

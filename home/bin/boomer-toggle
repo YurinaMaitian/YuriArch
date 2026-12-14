@@ -1,0 +1,6 @@
+#!/bin/sh
+if pgrep -x boomer >/dev/null 2>&1; then
+    pkill -x boomer
+else
+    setsid boomer >/tmp/opencode/boomer.log 2>&1 &
+fi
