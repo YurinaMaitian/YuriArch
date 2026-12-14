@@ -1,0 +1,16 @@
+#!/bin/sh
+# Toggle the hyprexpose workspace overview (start the daemon on demand).
+BIN="$(command -v hyprexpose 2>/dev/null || echo "$HOME/.local/bin/hyprexpose")"
+
+if [ "$1" = "--start" ]; then
+    pgrep -x hyprexpose >/dev/null 2>&1 || setsid "$BIN" >/dev/null 2>&1 </dev/null &
+    exit 0
+fi
+
+if pgrep -x hyprexpose >/dev/null 2>&1; then
+    pkill -USR1 -x hyprexpose
+else
+    setsid "$BIN" >/dev/null 2>&1 </dev/null &
+    sleep 0.3
+    pkill -USR1 -x hyprexpose
+fi

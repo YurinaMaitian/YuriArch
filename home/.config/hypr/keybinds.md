@@ -54,7 +54,8 @@
 | 快捷键 | 作用 |
 |---|---|
 | `Super + Q` | 打开 kitty |
-| `Super + R` / `Super + D` / `Super + Space` | 打开 fuzzel |
+| `Super + R` | 工作区总览（Niri 风格，带窗口缩略图） |
+| `Super + D` / `Super + Space` | 打开 fuzzel |
 | `Super + E` | 打开文件管理器 |
 | `Super + C` | 关闭窗口 |
 | `Super + M` | 退出 Hyprland |
@@ -75,6 +76,19 @@
 > 按住 Tab（相当于 Super）时：`Tab + h/j/k/l` 切换平铺焦点，`Tab + Space + h/j/k/l` 移动窗口（Space 就是 Shift）。用物理 Super 键时同理，`Super + h/j/k/l` 聚焦、`Super + Shift + h/j/k/l` 移动。
 
 > QQ 是 Electron Wayland 窗口，Hyprland 又没有 Windows 式最小化：它自己的标题栏按钮不完全可靠。现在 QQ 默认浮窗，可以直接拖边框 resize；最大化用 `Super+F`，最小化用 `Super+Shift+S` 丢到 scratchpad，或点托盘图标。
+
+## 工作区总览（hyprexpose）
+
+| 键 | 作用 |
+|---|---|
+| `Super + R` | 打开 / 关闭总览 |
+| `h` / `j` / `k` / `l` 或方向键 | 选择工作区 |
+| `Enter` | 切到选中的工作区 |
+| `m` | 把当前窗口移到选中的工作区 |
+| `Esc` | 关闭总览 |
+| 鼠标悬停 / 左键 / 右键 | 选择 / 切换 / 移动窗口 |
+
+> 总览是独立守护进程 `hyprexpose`，登录时自动启动，`Super+R` 通过 `SIGUSR1` 开关；配色在 `~/.config/hyprexpose/config.toml`（浅色卡片 + Noctalia 主色选中框）。
 
 ## 截图 / 工具
 

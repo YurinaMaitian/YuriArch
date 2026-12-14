@@ -1,0 +1,28 @@
+# hyprexpose workspace overview — light theme to match Noctalia.
+# Fonts and colours follow the desktop palette (primary #6750a4).
+
+[appearance]
+font = "Maple Mono NF CN 11"
+label_font = "Maple Mono NF CN Bold 13"
+card_padding = 32.0
+card_radius = 16.0
+max_card_width = 560.0
+max_card_height = 360.0
+label_height = 34.0
+thumb_padding = 8.0
+select_border = 3.0
+window_label_position = "below"
+
+[colors]
+background = "#00000099"
+card = "#fffffff7"
+selection = "#6750a4ff"
+label = "#1d1b20ff"
+empty_label = "#79747ecc"
+window_label = "#1d1b20e6"
+active_window = "#ffbf33f2"
+
+[behavior]
+no_preview = false
+switch_on_move = true
+allow_mouse = true

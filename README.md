@@ -26,6 +26,10 @@ files, enables `keyd` and `greetd`, and applies the Noctalia templates.
 - **hypr-window-memory** — remembers floating window geometry; generates
   Hyprland window rules so QQ/WeChat open at the remembered size. Terminals
   are excluded so a kitty toggled floating once does not stay floating.
+- **hyprexpose** — Niri-style workspace overview on `Super+R`: a full-screen
+  light overlay with live window thumbnails per workspace. A daemon started at
+  login; `bin/hyprexpose-toggle` sends `SIGUSR1` to open/close it. Colours and
+  card layout live in `home/.config/hyprexpose/config.toml`.
 - **hyprlock** — frosted light lock screen; follows the current Noctalia
   wallpaper, or a fixed image at `~/.config/hypr/lock-wallpaper`
 - **zsh + Starship** — shell and prompt; kitty forces zsh

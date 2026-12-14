@@ -2,6 +2,7 @@ boomer-wayland-git
 clash-geoip
 clash-verge-rev-bin
 google-chrome
+hyprexpose-git
 grimblast-git
 linux-wallpaperengine-v3-bin
 linuxqq

@@ -288,11 +288,17 @@ def main() -> int:
 
         if dirty:
             save_state(state)
-            rules_dirty = write_rules(state) or rules_dirty
+            # Only persist the JSON while windows are moving. Rewriting the
+            # generated rules file here would make Hyprland auto-reload its
+            # config (misc:disable_autoreload is false), which cancels an
+            # in-progress floating-window drag. Rules are written on close
+            # and at startup instead.
+            rules_dirty = True
             dirty = False
 
-        if closed_tracked and rules_dirty:
-            reload_rules()
+        if closed_tracked:
+            if rules_dirty and write_rules(state):
+                reload_rules()
             rules_dirty = False
 
         time.sleep(POLL)
