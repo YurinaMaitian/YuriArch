@@ -21,3 +21,6 @@ home/.local/share/Trash/
 home/Videos/
 home/Pictures/
 home/Downloads/
+
+# Generated per-machine window geometry
+home/.config/hypr/window-memory-rules.lua
