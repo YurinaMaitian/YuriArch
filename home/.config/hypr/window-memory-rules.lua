@@ -4,8 +4,8 @@ hl.window_rule({
     name = "memory-0",
     match = { class = "QQ" },
     float = true,
-    center = true,
-    size = { 1324, 799 },
+    move = { 201, 82 },
+    size = { 1190, 742 },
     suppress_event = "maximize",
 })
 
@@ -13,7 +13,7 @@ hl.window_rule({
     name = "memory-1",
     match = { class = "wechat" },
     float = true,
-    center = true,
+    move = { 250, 70 },
     size = { 1100, 760 },
     suppress_event = "maximize",
 })
@@ -22,7 +22,7 @@ hl.window_rule({
     name = "memory-2",
     match = { class = "wechat-universal" },
     float = true,
-    center = true,
+    move = { 250, 70 },
     size = { 1100, 760 },
     suppress_event = "maximize",
 })
@@ -31,7 +31,16 @@ hl.window_rule({
     name = "memory-3",
     match = { class = "wintest" },
     float = true,
-    center = true,
+    move = { 100, 100 },
     size = { 800, 500 },
+    suppress_event = "maximize",
+})
+
+hl.window_rule({
+    name = "memory-4",
+    match = { class = "wpsoffice" },
+    float = true,
+    move = { 417, 251 },
+    size = { 766, 398 },
     suppress_event = "maximize",
 })

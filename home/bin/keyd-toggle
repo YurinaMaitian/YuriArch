@@ -1,0 +1,16 @@
+#!/bin/bash
+set -u
+
+if systemctl is-active --quiet keyd; then
+    if sudo -n /usr/bin/systemctl stop keyd; then
+        notify-send -i input-keyboard "keyd 已暂停" "键盘直通；再按 Super+Shift+F12 恢复"
+    else
+        notify-send -u critical "keyd 暂停失败" "检查 sudoers 或 systemctl 路径"
+    fi
+else
+    if sudo -n /usr/bin/systemctl start keyd; then
+        notify-send -i input-keyboard "keyd 已启用" "全局 Vim 层恢复"
+    else
+        notify-send -u critical "keyd 启动失败" "检查 sudoers 或 systemctl 路径"
+    fi
+fi

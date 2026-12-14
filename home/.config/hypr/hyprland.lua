@@ -135,6 +135,9 @@ hl.bind(mainMod .. " + E",      hl.dsp.exec_cmd("nautilus"))
 hl.bind(mainMod .. " + W",        hl.dsp.exec_cmd("noctalia msg panel-toggle noctalia/mpvpaper:picker"))
 hl.bind(mainMod .. " + SHIFT + B", hl.dsp.exec_cmd("noctalia msg panel-toggle noctalia/wallhaven:browser"))
 
+-- Pause/resume keyd for SSH/remote input passthrough.
+hl.bind(mainMod .. " + SHIFT + F12", hl.dsp.exec_cmd("/home/Yurina/bin/keyd-toggle"))
+
 -- Window management
 hl.bind(mainMod .. " + C",      hl.dsp.window.close())
 hl.bind(mainMod .. " + M",      hl.dsp.exit())

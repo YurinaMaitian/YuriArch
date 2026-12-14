@@ -118,6 +118,11 @@ def write_rules(state: dict) -> bool:
             w, h = int(size[0]), int(size[1])
         except Exception:
             continue
+        at = geom.get("at") or [250, 70]
+        try:
+            x, y = int(at[0]), int(at[1])
+        except Exception:
+            x, y = 250, 70
         cls_lua = json.dumps(cls, ensure_ascii=False)
         name_lua = json.dumps(f"memory-{idx}", ensure_ascii=False)
         lines.extend([
@@ -125,7 +130,7 @@ def write_rules(state: dict) -> bool:
             f"    name = {name_lua},",
             f"    match = {{ class = {cls_lua} }},",
             "    float = true,",
-            "    center = true,",
+            f"    move = {{ {x}, {y} }},",
             f"    size = {{ {w}, {h} }},",
             '    suppress_event = "maximize",',
             "})",

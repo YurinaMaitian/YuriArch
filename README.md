@@ -18,7 +18,9 @@ files, enables `keyd` and `greetd`, and applies the Noctalia templates.
 
 - **Hyprland** — Lua config in `home/.config/hypr/`
 - **Noctalia** — shell theme, templates, lock/hyprlock colors
-- **keyd** — global NORMAL/INSERT Vim layer; tap Tab = toggle, hold Tab = Super
+- **keyd** — global NORMAL/INSERT Vim layer; tap Tab = toggle, hold Tab = Super.
+  `Super+Shift+F12` pauses/resumes keyd for SSH/remote passthrough. In SSH,
+  use Shift+Tab for a literal Tab/completion and make sure the mode is INSERT.
 - **hypr-window-memory** — remembers floating window geometry; generates
   Hyprland window rules so QQ/WeChat open at the remembered size
 - **hyprlock** — frosted light lock screen; follows the current Noctalia
