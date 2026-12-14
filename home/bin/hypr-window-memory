@@ -62,6 +62,44 @@ def hypr_env() -> dict[str, str]:
 ENV = hypr_env()
 
 
+def get_monitor_size() -> tuple[int, int]:
+    """Logical size of the focused monitor, used to keep geometry on screen."""
+    try:
+        out = subprocess.run(
+            ["hyprctl", "-j", "monitors"],
+            env=ENV,
+            capture_output=True,
+            text=True,
+            timeout=3,
+        )
+        monitors = json.loads(out.stdout)
+        if not isinstance(monitors, list) or not monitors:
+            return (0, 0)
+        mon = next((m for m in monitors if m.get("focused")), monitors[0])
+        scale = float(mon.get("scale") or 1.0) or 1.0
+        return (int(mon["width"] / scale), int(mon["height"] / scale))
+    except Exception:
+        return (0, 0)
+
+
+def clamp_geometry(w: int, h: int, x: int, y: int) -> tuple[int, int]:
+    """Keep a floating window inside the monitor.
+
+    The scrolling layout moves tiled windows to negative coordinates; if such a
+    window is toggled floating and closed, the raw position would be stored and
+    the app would reopen off screen.
+    """
+    mon_w, mon_h = MONITOR
+    if mon_w > 0:
+        x = max(0, min(x, max(0, mon_w - w)))
+    if mon_h > 0:
+        y = max(0, min(y, max(0, mon_h - h)))
+    return (x, y)
+
+
+MONITOR = get_monitor_size()
+
+
 def get_clients() -> list[dict]:
     try:
         out = subprocess.run(
@@ -181,11 +219,27 @@ def reload_rules() -> None:
 def load_state() -> dict:
     try:
         data = json.loads(STATE.read_text())
-        if isinstance(data, dict):
-            return data
     except Exception:
-        pass
-    return dict(DEFAULT_STATE)
+        return dict(DEFAULT_STATE)
+    if not isinstance(data, dict):
+        return dict(DEFAULT_STATE)
+    # Older state may hold off-screen coordinates saved while the scrolling
+    # layout had the window on the negative part of the tape.
+    for cls, geom in data.items():
+        if not isinstance(geom, dict):
+            continue
+        try:
+            size = geom.get("size") or [0, 0]
+            at = geom.get("at") or [0, 0]
+            w, h = int(size[0]), int(size[1])
+            x, y = int(at[0]), int(at[1])
+        except Exception:
+            continue
+        cx, cy = clamp_geometry(w, h, x, y)
+        if (cx, cy) != (x, y):
+            geom["at"] = [cx, cy]
+            log(f"clamped {cls} from {x},{y} to {cx},{cy}")
+    return data
 
 
 def save_state(state: dict) -> None:
@@ -258,9 +312,11 @@ def main() -> int:
                 continue
 
             if floating and fs == 0 and int(size[0]) >= MIN_W and int(size[1]) >= MIN_H:
+                w, h = int(size[0]), int(size[1])
+                x, y = clamp_geometry(w, h, int(at[0]), int(at[1]))
                 new = {
-                    "size": [int(size[0]), int(size[1])],
-                    "at": [int(at[0]), int(at[1])],
+                    "size": [w, h],
+                    "at": [x, y],
                 }
                 if state.get(cls) != new:
                     state[cls] = new
