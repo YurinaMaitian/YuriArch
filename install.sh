@@ -24,6 +24,7 @@ sudo install -Dm644 etc/keyd/default.conf /etc/keyd/default.conf
 sudo install -Dm440 etc/sudoers.d/keyd-listen /etc/sudoers.d/keyd-listen
 sudo install -Dm440 etc/sudoers.d/touchpad-toggle /etc/sudoers.d/touchpad-toggle
 sudo install -Dm440 etc/sudoers.d/keyd-toggle /etc/sudoers.d/keyd-toggle
+sudo install -Dm440 etc/sudoers.d/20-keyd /etc/sudoers.d/20-keyd
 sudo install -Dm644 etc/systemd/system/keyd.service.d/10-restart.conf /etc/systemd/system/keyd.service.d/10-restart.conf
 sudo install -Dm644 etc/systemd/system/greetd.service.d/10-keyd-reset.conf /etc/systemd/system/greetd.service.d/10-keyd-reset.conf
 sudo install -Dm644 etc/greetd/config.toml /etc/greetd/config.toml

@@ -20,9 +20,13 @@ files, enables `keyd` and `greetd`, and applies the Noctalia templates.
 - **Noctalia** — shell theme, templates, lock/hyprlock colors
 - **keyd** — global NORMAL/INSERT Vim layer; tap Tab = toggle, hold Tab = Super.
   Tab uses `overloadt` so a quick tap does not emit a Super tap, which would
-  disturb fcitx5's Chinese preedit. `Super+Shift+F12` pauses/resumes keyd for
-  SSH/remote passthrough. In SSH, use Shift+Tab for a literal Tab/completion
-  and make sure the mode is INSERT.
+  disturb fcitx5's Chinese preedit.
+  `Super+Shift+F12` is the global-Vim master switch (`bin/vim-mode`): when off,
+  tap Tab types a literal Tab and hold Tab is still Super; the state is
+  remembered in `~/.local/state/keyd-vim-mode` and re-applied at login.
+  `Super+Ctrl+F12` pauses/resumes the whole of keyd for SSH/remote passthrough.
+  In SSH, use Shift+Tab for a literal Tab/completion and make sure the mode is
+  INSERT.
 - **hypr-window-memory** — remembers floating window geometry; generates
   Hyprland window rules so QQ/WeChat open at the remembered size. Terminals
   are excluded so a kitty toggled floating once does not stay floating.

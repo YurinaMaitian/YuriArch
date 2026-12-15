@@ -1,0 +1,61 @@
+#!/bin/bash
+# Global Vim master switch for keyd (runtime binding, no keyd restart).
+#
+#   on  : tap Tab toggles the vim layer (NORMAL / INSERT)
+#   off : tap Tab types a literal Tab; hold Tab is still Super
+#
+# Bound to Super+Shift+F12; `apply` is called at login and after keyd restarts.
+set -u
+
+state_dir="${XDG_STATE_HOME:-$HOME/.local/state}"
+state="$state_dir/keyd-vim-mode"
+mkdir -p "$state_dir"
+
+cur="$(cat "$state" 2>/dev/null || echo on)"
+[ "$cur" = off ] || cur=on
+
+action="${1:-toggle}"
+case "$action" in
+    on|off) next="$action" ;;
+    toggle) if [ "$cur" = on ]; then next=off; else next=on; fi ;;
+    apply)  next="$cur" ;;
+    *)      echo "usage: ${0##*/} [on|off|toggle|apply]" >&2; exit 2 ;;
+esac
+
+if [ "$action" = apply ] && [ "$next" = on ]; then
+    # keyd starts from the config (vim on); nothing to re-apply.
+    exit 0
+fi
+
+if ! systemctl is-active --quiet keyd; then
+    [ "$action" = apply ] || notify-send -u critical -i input-keyboard \
+        "全局 Vim" "keyd 没有运行，先用 Super+Ctrl+F12 恢复 keyd"
+    exit 1
+fi
+
+if [ "$next" = off ]; then
+    # Tap keeps the plain Tab, hold still activates the super layer.
+    sudo -n /usr/bin/keyd bind 'tab = overloadt(super, tab, 150)' >/dev/null 2>&1
+else
+    # Back to the config binding.
+    sudo -n /usr/bin/keyd bind reset >/dev/null 2>&1
+fi
+
+if [ "$?" -ne 0 ]; then
+    [ "$action" = apply ] || notify-send -u critical -i input-keyboard \
+        "全局 Vim 切换失败" "需要 keyd 的免密权限（sudoers）"
+    exit 1
+fi
+
+printf '%s\n' "$next" > "$state"
+[ "$action" = apply ] && exit 0
+
+if [ "$next" = off ]; then
+    notify-send -a 键盘 -i input-keyboard "全局 Vim 已关闭" \
+        "轻按 Tab 就是 Tab；按住 Tab 仍是 Super"
+    /usr/bin/noctalia msg osd-show "󰌌" "VIM OFF" >/dev/null 2>&1 || true
+else
+    notify-send -a 键盘 -i input-keyboard "全局 Vim 已开启" \
+        "轻按 Tab 切换 NORMAL / INSERT"
+    /usr/bin/noctalia msg osd-show "󰌌" "VIM ON" >/dev/null 2>&1 || true
+fi

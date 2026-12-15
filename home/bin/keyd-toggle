@@ -9,6 +9,8 @@ if systemctl is-active --quiet keyd; then
     fi
 else
     if sudo -n /usr/bin/systemctl start keyd; then
+        # Runtime keyd bindings are lost on restart; re-apply the Vim switch.
+        /home/Yurina/bin/vim-mode apply
         notify-send -i input-keyboard "keyd 已启用" "全局 Vim 层恢复"
     else
         notify-send -u critical "keyd 启动失败" "检查 sudoers 或 systemctl 路径"

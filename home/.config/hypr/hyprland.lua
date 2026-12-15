@@ -50,6 +50,7 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("/usr/lib/hyprpolkitagent/hyprpolkitagent")
     hl.exec_cmd("/home/Yurina/bin/hypr-edge-workspaces")
     hl.exec_cmd("/home/Yurina/bin/keyd-mode-indicator")
+    hl.exec_cmd("/home/Yurina/bin/vim-mode apply")
     hl.exec_cmd("/home/Yurina/bin/hypr-window-memory")
     hl.exec_cmd("/home/Yurina/bin/hyprexpose-toggle --start")
     -- Internal touchpad is off by default; toggle with Super+Shift+T.
@@ -157,7 +158,9 @@ hl.bind(mainMod .. " + W",        hl.dsp.exec_cmd("noctalia msg panel-toggle noc
 hl.bind(mainMod .. " + SHIFT + B", hl.dsp.exec_cmd("noctalia msg panel-toggle noctalia/wallhaven:browser"))
 
 -- Pause/resume keyd for SSH/remote input passthrough.
-hl.bind(mainMod .. " + SHIFT + F12", hl.dsp.exec_cmd("/home/Yurina/bin/keyd-toggle"))
+hl.bind(mainMod .. " + CTRL + F12", hl.dsp.exec_cmd("/home/Yurina/bin/keyd-toggle"))
+-- Global Vim master switch: off = tap Tab is a real Tab, hold Tab is still Super.
+hl.bind(mainMod .. " + SHIFT + F12", hl.dsp.exec_cmd("/home/Yurina/bin/vim-mode toggle"))
 
 -- Window management
 hl.bind(mainMod .. " + C",      hl.dsp.window.close())

@@ -9,6 +9,8 @@
 | 轻点 `Tab` | 插入模式 ⇄ 普通模式 |
 | 按住 `Tab` | 相当于 `Super` |
 | `CapsLock` 灯亮 | 普通模式或 Tab-Super 层激活 |
+| `Super + Shift + F12` | 全局 Vim 开关（关掉后轻点 Tab 就是普通 Tab） |
+| `Super + Ctrl + F12` | 暂停 / 恢复整个 keyd（键盘直通，SSH 用） |
 
 ### 普通模式
 
@@ -31,6 +33,8 @@
 > 全局层对终端里的 vim/neovim 也生效；在终端 vim 里建议保持插入模式，或用 `Tab` 切回插入后按 `i`。
 >
 > 普通模式下 vim 层会占用 `h/j/k/l/g/G/i/Esc/w/b/x/0`；这些键的 Super 组合请用 `Tab + ...`，或先按 `Tab` 回插入模式再用物理 Super。
+>
+> **全局 Vim 默认开启。** 如果只是偶尔要用（比如平时想让 Tab 正常补全/缩进），按 `Super + Shift + F12` 关掉：轻点 `Tab` 会直接打出 Tab，按住 `Tab` 仍然是 Super，键盘其他部分不变。状态会记住，下次登录自动恢复；`Super + Ctrl + F12` 才是把整个 keyd 停掉。
 
 ## 工作区
 
