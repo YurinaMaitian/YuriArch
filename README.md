@@ -12,7 +12,10 @@ yay -S --needed - < aur-packages.txt
 ```
 
 `install.sh` copies `home/` into `$HOME`, installs the small set of `etc/`
-files, enables `keyd` and `greetd`, and applies the Noctalia templates.
+files, enables `keyd` and `greetd`, starts zram swap, and applies the Noctalia
+templates. Add `zswap.enabled=0` to `GRUB_CMDLINE_LINUX_DEFAULT` (and run
+`grub-mkconfig`) so zswap does not double-compress what zram already handles;
+the installer prints a reminder if the option is missing.
 
 ## Components
 
@@ -30,6 +33,13 @@ files, enables `keyd` and `greetd`, and applies the Noctalia templates.
 - **hypr-window-memory** — remembers floating window geometry; generates
   Hyprland window rules so QQ/WeChat open at the remembered size. Terminals
   are excluded so a kitty toggled floating once does not stay floating.
+  Geometry is only tracked while a class has exactly one window: a rule matches
+  the class, so it would also hit an app's dialogs (IntelliJ IDEA uses
+  `jetbrains-idea` for the IDE *and* its Settings dialog). Classes seen with
+  several windows at once are recorded in the state file and never managed.
+- **zram** — 8 GiB zstd swap on a zram device (`etc/systemd/zram-generator.conf`),
+  with `vm.swappiness=100` and no zswap (`zswap.enabled=0` on the kernel command
+  line; zswap would compress the pages a second time before they reach zram).
 - **scrolling layout** — Hyprland's built-in Niri-style scrolling layout
   (`general:layout = "scrolling"`, no plugin). Windows live in columns on a
   horizontal tape; `Super+hjkl` focuses and scrolls the tape, `Super+.`/`,`

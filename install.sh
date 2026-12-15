@@ -21,6 +21,8 @@ chmod +x "$HOME"/bin/* 2>/dev/null || true
 # System files
 sudo install -Dm755 usr/local/bin/touchpad-toggle /usr/local/bin/touchpad-toggle
 sudo install -Dm644 etc/keyd/default.conf /etc/keyd/default.conf
+sudo install -Dm644 etc/systemd/zram-generator.conf /etc/systemd/zram-generator.conf
+sudo install -Dm644 etc/sysctl.d/99-zram.conf /etc/sysctl.d/99-zram.conf
 sudo install -Dm440 etc/sudoers.d/keyd-listen /etc/sudoers.d/keyd-listen
 sudo install -Dm440 etc/sudoers.d/touchpad-toggle /etc/sudoers.d/touchpad-toggle
 sudo install -Dm440 etc/sudoers.d/keyd-toggle /etc/sudoers.d/keyd-toggle
@@ -32,7 +34,13 @@ sudo install -Dm644 var/lib/noctalia-greeter/greeter.toml /var/lib/noctalia-gree
 
 sudo systemctl daemon-reload
 sudo systemctl enable --now keyd
+sudo systemctl start systemd-zram-setup@zram0.service || true
 sudo systemctl enable greetd
+
+# zram is the only swap device; zswap would compress everything twice.
+if ! grep -q 'zswap.enabled=0' /etc/default/grub 2>/dev/null; then
+    echo "NOTE: add zswap.enabled=0 to GRUB_CMDLINE_LINUX_DEFAULT and run grub-mkconfig."
+fi
 
 # Apply Noctalia's wallpaper/color templates
 if command -v noctalia >/dev/null 2>&1; then
