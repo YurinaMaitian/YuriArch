@@ -1,0 +1,22 @@
+#!/bin/bash
+# Cycle the Hyprland window layout: scrolling -> dwindle -> master -> scrolling.
+# Bound to Super+Shift+V.
+set -u
+
+cur="$(hyprctl getoption general:layout -j 2>/dev/null | jq -r '.str // empty')"
+case "$cur" in
+    scrolling) next="dwindle" ;;
+    dwindle)   next="master" ;;
+    *)         next="scrolling" ;;
+esac
+
+hyprctl eval "hl.config({ general = { layout = '$next' } })" >/dev/null
+
+case "$next" in
+    scrolling) label="滚动（scrolling）" ;;
+    dwindle)   label="平铺（dwindle）" ;;
+    master)    label="主从（master）" ;;
+    *)         label="$next" ;;
+esac
+
+notify-send -a "布局" -i view-grid "窗口布局" "$label"

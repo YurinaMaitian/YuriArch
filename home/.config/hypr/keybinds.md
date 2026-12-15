@@ -60,6 +60,7 @@
 | `Super + C` | 关闭窗口 |
 | `Super + M` | 退出 Hyprland |
 | `Super + V` | 切换浮动 |
+| `Super + Shift + V` | 切换窗口布局：滚动 → 平铺(dwindle) → 主从(master) |
 | `Super + F` | 全屏 |
 | `Super + P` | 当前列占满剩下的可见空间 |
 | `Super + Shift + O` | 拆分 / 合并当前列 |
@@ -77,9 +78,15 @@
 
 > QQ 是 Electron Wayland 窗口，Hyprland 又没有 Windows 式最小化：它自己的标题栏按钮不完全可靠。现在 QQ 默认浮窗，可以直接拖边框 resize；最大化用 `Super+F`，最小化用 `Super+Shift+S` 丢到 scratchpad，或点托盘图标。
 
-## 滚动布局（scrolling，Hyprland 自带，类 Niri）
+## 窗口布局（默认 dwindle，可切 scrolling）
 
-平铺布局是 Hyprland 0.57 自带的 `scrolling`：窗口按“列”横向排开，焦点移动时整排滚动，单窗口时占满屏幕。
+默认平铺是 Hyprland 经典的 `dwindle`（二叉分割）。`Super + Shift + V` 在 dwindle → 主从(master) → 滚动(scrolling) → dwindle 之间循环，切换后会弹通知；重启后回到 `hyprland.lua` 里的默认值（现在是 dwindle）。
+
+`Super + P` 和 `Super + Shift + O` 会跟着布局变：dwindle/master 下是伪平铺和切换分割方向，scrolling 下是“占满剩余空间”和“拆分/合并列”。
+
+## 滚动布局（scrolling，可选，类 Niri）
+
+切到 scrolling 后，窗口按“列”横向排开，焦点移动时整排滚动，单窗口时占满屏幕。
 
 | 快捷键 | 作用 |
 |---|---|
@@ -89,9 +96,9 @@
 | `Super + ]` / `[` | 下一个 / 上一个预设列宽（1/3、1/2、2/3、全屏） |
 | `Super + Z` | 当前列铺满屏幕 |
 | `Super + Shift + Z` | 当前列重新居中 |
-| `Super + P` | 当前列占满剩下的可见空间 |
+| `Super + P` | 当前列占满剩下的可见空间（dwindle 下是伪平铺） |
 | `Super + Alt + h` / `l` | 当前列和左 / 右列交换 |
-| `Super + Shift + O` | 当前窗口拆成独立列 / 并进右邻列 |
+| `Super + Shift + O` | 当前窗口拆成独立列 / 并进右邻列（dwindle 下是切换分割方向） |
 | `Super + Ctrl + .` / `,` | 当前窗口拆成独立列 / 把右邻列第一个窗口拉进来 |
 | `Super + Ctrl + F` | 所有列平分屏幕 |
 | `Super + Shift + F` | 可见列平分屏幕 |
@@ -99,8 +106,8 @@
 > `Super + Shift + h/j/k/l` 在滚动布局里仍然移动窗口：左右是移进相邻列（叠成一列），上下是在列内换位置。`Super + h/j/k/l` 聚焦时整排会跟着滚动，`follow_focus = 1` 时当前列会居中/适配。
 >
 > 这是 Hyprland 0.57 自带的 `scrolling` 布局，不需要插件、不用编译。配置在 `hyprland.lua` 的 `scrolling` 段；把 `direction` 改成 `"down"` 就是纵向滚动的磁带。
->
-> 想回到 dwindle：把 `hyprland.lua` 里 `general.layout` 改成 `"dwindle"`，并把 `Super+P` 改回 `hl.dsp.window.pseudo()`、`Super+Shift+O` 改回 `hl.dsp.layout("togglesplit")`、`Super+Z` / `Super+Shift+Z` / `Super+Ctrl+.` / `Super+Ctrl+,` 这几条布局键删掉或重绑，然后 `hyprctl reload`。
+
+> 注意：bar 占住哪条边，那条边的“鼠标推到边缘”就被 bar 抢走，所以滚动布局下 `Super + .` / `,` 和焦点移动比鼠标边缘更可靠。
 
 ## 工作区总览（hyprexpose）
 

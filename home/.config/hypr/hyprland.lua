@@ -23,9 +23,11 @@ hl.env("SDL_IM_MODULE", "fcitx")
 hl.env("SHELL", "/usr/bin/zsh")
 
 -- Native scrolling layout (Hyprland 0.57+): windows sit in columns on a
--- horizontal tape that scrolls when focus moves. `scroll:direction` can flip
--- the axis to vertical. No plugin needed; these are the built-in defaults,
--- spelled out so the layout stays predictable across upgrades.
+-- horizontal tape that scrolls when focus moves. Not the default (dwindle is);
+-- enable it live with Super+Shift+V or set `general.layout` here.
+-- `scroll:direction` can flip the axis to vertical. No plugin needed; these are
+-- the built-in defaults, spelled out so the layout stays predictable across
+-- upgrades.
 hl.config({
     scrolling = {
         column_width             = 0.5,
@@ -63,7 +65,7 @@ hl.config({
             active_border   = "rgba(6750a4ff)",
             inactive_border = "rgba(7a757fff)",
         },
-        layout = "scrolling",
+        layout = "dwindle",
         resize_on_border = true,
     },
 
@@ -162,8 +164,23 @@ hl.bind(mainMod .. " + C",      hl.dsp.window.close())
 hl.bind(mainMod .. " + M",      hl.dsp.exit())
 hl.bind(mainMod .. " + SHIFT + E", hl.dsp.exit())
 hl.bind(mainMod .. " + V",      hl.dsp.window.float({ action = "toggle" }))
-hl.bind(mainMod .. " + P",      hl.dsp.layout("fit expand")) -- grow the column into the free space
-hl.bind(mainMod .. " + SHIFT + O", hl.dsp.layout("consume_or_expel next")) -- split/merge column
+-- Cycle window layouts: scrolling -> dwindle -> master -> scrolling.
+hl.bind(mainMod .. " + SHIFT + V", hl.dsp.exec_cmd("/home/Yurina/bin/layout-cycle"))
+-- Layout-aware keys: fit/consume in scrolling, pseudo/split in dwindle+master.
+hl.bind(mainMod .. " + P", function()
+    if hl.get_config("general:layout") == "scrolling" then
+        hl.dispatch(hl.dsp.layout("fit expand")) -- grow the column into the free space
+    else
+        hl.dispatch(hl.dsp.window.pseudo()) -- pseudo-tile (dwindle/master)
+    end
+end)
+hl.bind(mainMod .. " + SHIFT + O", function()
+    if hl.get_config("general:layout") == "scrolling" then
+        hl.dispatch(hl.dsp.layout("consume_or_expel next")) -- split/merge column
+    else
+        hl.dispatch(hl.dsp.layout("togglesplit")) -- toggle split direction
+    end
+end)
 hl.bind(mainMod .. " + F",      hl.dsp.window.fullscreen({ mode = "fullscreen" }))
 hl.bind(mainMod .. " + ESCAPE",   hl.dsp.exec_cmd("/home/Yurina/bin/lock-screen"))
 
